@@ -15,6 +15,7 @@ https://github.com/kgcoder/readers-web-specs
 import g from './Globals.js'
 import { setTheme } from './helpers.js'
 import { setFontSet } from './Fonts.js'
+import { onresize } from './PopupDocumentManager.js'
 
 
 export const checkKey = async (e) => {
@@ -53,6 +54,9 @@ export const checkKey = async (e) => {
 
         setTheme(next.theme, true)
         setFontSet(next.fontSetId, true)
+
+        setTimeout(onresize, 0) //quick fix for misplaced flinks. A better fix may be needed in the future.
+   
 
     }
 

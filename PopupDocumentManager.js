@@ -36,8 +36,9 @@ export const kDefaultPadding = 20
 
 let docWidth
 
+window.onresize = onresize
 
-window.onresize = () => {
+export function onresize() {
     if(!g.readingManager.isReading)return
     g.pdm.updateDocumentWidth()
     g.pdm.updateConnectedDocumentsVisibility()
