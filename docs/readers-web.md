@@ -19,8 +19,9 @@ Official specifications: https://github.com/kgcoder/readers-web-specs (document 
 ### Embedded variants
 These piggyback on regular HTML pages, so one URL serves both ordinary visitors and Reader's-Web-aware clients:
 - **Embedded HDOC:** a `<div class="hdoc-content">` holds the content, and a `<script type="application/json" id="hdoc-data">` holds the metadata (header, panels, connections, removal selectors).
-- **Embedded CDOC:** the CDOC source is in `<script type="application/json" id="cdoc-source">`.
-- **Embedded CONDOC:** the same, with `id="condoc-source"`.
+- **Embedded CDOC:** structured data (`svg`, `connections`, `republishing-policy`) is in `<script type="application/json" id="cdoc-data">`, and the title is the page's `document.title`. [parsers/EmbCDOCParser.js](../parsers/EmbCDOCParser.js) builds the equivalent standalone CDOC from it.
+- **Embedded CONDOC:** the same, with `id="condoc-data"` (`main`, `description`, `connections`).
+- **Legacy format (temporary):** `id="cdoc-source"` / `id="condoc-source"`, with the whole standalone source in one `"source"` string. It is still read; the `-data` script wins if both are present.
 
 ## Visible connections
 

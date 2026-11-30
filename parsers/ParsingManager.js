@@ -16,6 +16,7 @@ import { showToastMessage } from "../helpers.js";
 import { fetchWebPage } from "../NetworkManager.js";
 import { parseCDOC } from "./CDOCParser.js";
 import { parseCondoc } from "./CondocParser.js";
+import { getEmbeddedCdocOrCondocSource } from "./EmbCDOCParser.js";
 import { getHdocJsonAndContentFromHtml, parseHtmlPageWithEmbeddedHDoc } from "./EmbHDOCParser.js";
 import { parseHDOC } from "./HDOCParser.js";
 import { parseHtmlPage } from "./HtmlPageParser.js";
@@ -168,30 +169,16 @@ export async function parseStaticContent(contentString, originalUrl, savedParsin
         const unsanitizedHtmlParser = new DOMParser();
         const unsanitizedHtmlDoc = unsanitizedHtmlParser.parseFromString(contentString, 'text/html');
         
-        try {
-    
-            const embeddedCdocScript = unsanitizedHtmlDoc.querySelector('#cdoc-source')
-            const cdocSource = JSON.parse(embeddedCdocScript.textContent).source;
-            if(cdocSource){
-                const dataObject =  await parseCDOC(originalUrl, cdocSource)
-                if(dataObject)dataObject.docSubtype = 8
-                return {dataObject, error:!dataObject ? 'Something is wrong with the embedded CDOC' : null}          
-            }
-
-        } catch {
-            //do nothing
-        }
-
-        try{
-            const embeddedCondocScript = unsanitizedHtmlDoc.querySelector('#condoc-source')
-            const condocSource = JSON.parse(embeddedCondocScript.textContent).source;
-            if(condocSource){
-                const dataObject =  await parseCondoc(originalUrl, condocSource)
+        const embedded = getEmbeddedCdocOrCondocSource(unsanitizedHtmlDoc, originalUrl)
+        if (embedded) {
+            if (embedded.isCondoc) {
+                const dataObject = parseCondoc(originalUrl, embedded.source)
                 if(dataObject)dataObject.docSubtype = 9
-                return {dataObject, error:!dataObject ? 'Something is wrong with the embedded CONDOC' : null}          
+                return {dataObject, error:!dataObject ? 'Something is wrong with the embedded CONDOC' : null}
             }
-        } catch {
-            //do nothing
+            const dataObject = await parseCDOC(originalUrl, embedded.source)
+            if(dataObject)dataObject.docSubtype = 8
+            return {dataObject, error:!dataObject ? 'Something is wrong with the embedded CDOC' : null}
         }
 
 
