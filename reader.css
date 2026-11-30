@@ -418,10 +418,6 @@ code {
 
 }
 
-#linkInputTypeSelectorSeparator {
-    width: 1px;
-    background-color: rgb(72, 77, 233);
-}
 
 #linkInputTypeSelectorLeftButton,
 #docTypeSelectorCondocButton {

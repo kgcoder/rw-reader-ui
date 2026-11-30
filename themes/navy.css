@@ -65,10 +65,13 @@
 
 .theme-navy .linkInputTypeSelectorButton{
   background-color: var(--top-bars);
+  color:var(--accent);
+  border-color: var(--accent);
 }
 
 .theme-navy .linkInputTypeSelectedButton{
   background-color: var(--accent);
+  color:var(--bg-main);
 }
 
 

@@ -153,7 +153,6 @@ class ExportPageManager{
                 switchDiv.innerHTML = `
                 <div id="docTypeSelectorInSourceCodeViewer">
                     <div id="docTypeSelectorCondocButton" class="linkInputTypeSelectorButton linkInputTypeSelectedButton">CONDOC</div>
-                    <div id="linkInputTypeSelectorSeparator"></div>
                     <div id="docTypeSelectorEmbeddedDocButton" class="linkInputTypeSelectorButton linkInputTypeUnselectedButton">Main document</div>
                   </div>`
                 
