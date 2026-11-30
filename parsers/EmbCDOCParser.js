@@ -16,9 +16,7 @@ import { escapeXml, getXMlAndDataArrayFromJSONConnections } from "../helpers.js"
 
 
 // Finds an Embedded CDOC or CONDOC in an HTML document and returns the equivalent standalone source.
-// Both the current format (#cdoc-data / #condoc-data with structured JSON) and the legacy one
-// (#cdoc-source / #condoc-source with the whole source in a "source" string) are supported.
-// TODO: drop the legacy format once publishers have migrated.
+// The data is in #cdoc-data / #condoc-data as structured JSON; the title is the page's <title>.
 // Returns {isCondoc, forced, source} or null.
 export function getEmbeddedCdocOrCondocSource(doc, pageUrl) {
     const pageTitle = doc.title || ''
@@ -28,19 +26,9 @@ export function getEmbeddedCdocOrCondocSource(doc, pageUrl) {
         return { isCondoc: false, forced: !!cdocData.forced, source: buildCdocSource(cdocData, pageTitle || pageUrl || '') }
     }
 
-    const legacyCdoc = readJsonScript(doc, 'cdoc-source')
-    if (legacyCdoc && typeof legacyCdoc.source === 'string' && legacyCdoc.source) {
-        return { isCondoc: false, forced: !!legacyCdoc.forced, source: legacyCdoc.source }
-    }
-
     const condocData = readJsonScript(doc, 'condoc-data')
     if (condocData && typeof condocData.main === 'string' && condocData.main.trim()) {
         return { isCondoc: true, forced: !!condocData.forced, source: buildCondocSource(condocData, pageTitle) }
-    }
-
-    const legacyCondoc = readJsonScript(doc, 'condoc-source')
-    if (legacyCondoc && typeof legacyCondoc.source === 'string' && legacyCondoc.source) {
-        return { isCondoc: true, forced: !!legacyCondoc.forced, source: legacyCondoc.source }
     }
 
     return null
