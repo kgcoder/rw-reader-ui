@@ -51,6 +51,7 @@ Settings changed in another tab or by the host's own UI can be applied by callin
 | `mainDocumentInfoButtonId` | string | DOM id of the main document's info button. If the element is missing, the reader assumes another reader (e.g. the extension) has taken over the page and sets `g.extensionTookControl`. | `CurrentDocumentInfoButton` | `CurrentDocumentInfoButton-rwp` |
 | `currentDocumentCloseButtonId` | string | DOM id of the close button. If the element exists, clicking it calls `reloadPage()`. Use an id that doesn't exist to hide the feature. | `CurrentDocumentCloseButton` | (none) |
 | `shouldBlockCrossOriginCommentsRequests` | boolean | When `true`, comments hosted on another domain aren't fetched. An "open in a new tab" link is shown instead, labelled with `getOpenCommentsInNewTabLabel()`. | `false` | `true` |
+| `canFetchCrossOriginPages` | boolean (may be a getter) | When `false`, the reader doesn't try to load documents on another site: no request, spinner or error toast. It calls `showCrossOriginFetchBlocked(url)` for each one instead. Checked before every load, so a getter can change its answer at runtime. If missing, it's treated as `true`. | `true` | `false` while the site owner has disabled the proxy |
 | `isPromotionalButtonSupported` | boolean | Shows the `#PromotionButton` (the "get the extension" promo) if it exists in the DOM. | `false` | `true` |
 
 The plugin uses `-rwp` suffixes so its server-rendered DOM doesn't collide with the extension's reader when the extension takes over a plugin page.
@@ -64,6 +65,9 @@ Fetches a **cross-origin** page. Same-origin requests are fetched directly by [N
 - `isUserSpecifiedUrl`: the user typed or pasted the URL.
 
 Extension: relays to the background service worker through a private `MessagePort`. Plugin: calls the `/sw-proxy/` endpoint with `source_url`/`target_url`.
+
+### `showCrossOriginFetchBlocked(url)` (optional)
+Called instead of `fetchWebPage` for a document on another site while `canFetchCrossOriginPages` is `false`. It's called once per URL, possibly several times in a row (e.g. "Download all connected documents"), so the host should collect them in one message. Extension: not implemented, because it can always fetch. Plugin: shows a popup listing the documents, with a link to the RW Reader extension.
 
 ### `getSetting(key) → Promise<any>` / `saveSetting(key, value)`
 Persist a reader setting. Keys in use: `theme`, `fontSize`, `fontSet`, `favorites`. `getSetting` resolves `undefined`/`null` for unknown keys, and the reader then falls back to defaults. Extension: `chrome.storage.local` through `bridge.js`. Plugin: stubs (settings are site-wide and server-rendered).

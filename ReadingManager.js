@@ -19,6 +19,7 @@ import { getIndicesForLinkInText, isTextEndIntact } from './textAnchors.js'
 import FloatingLink from "./models/FloatingLink.js";
 import CollageViewer from "./CollageViewer.js";
 import { loadStaticContentFromUrl } from "./parsers/ParsingManager.js";
+import { isCrossOriginFetchBlocked, notifyCrossOriginFetchBlocked } from "./NetworkManager.js";
 import FLTextEnd from "./models/FLTextEnd.js";
 import FLPointEnd from "./models/FLPointEnd.js";
 import { getFlinkColorsForTheme, getPartialLinkColorForTheme, getUseOutlineOnlyForTheme, kSidebarWidthToScreenWidthRatio, maxFlinksNumberBeforeOptimization } from "./constants.js";
@@ -152,20 +153,32 @@ setupFlinksCanvasDPR(){
             const filteredUrls = uniqueUrls.filter(url => {
                 const index = g.readingManager.rightNotesData.findIndex(noteData => noteData.url === url)
                 return index === -1
-                
+
             })
-         
+
+        // Documents the host can't fetch (other sites, see isCrossOriginFetchBlocked) aren't
+        // attempted; the host tells the user about them instead.
+        const blockedUrls = filteredUrls.filter(url => isCrossOriginFetchBlocked(url))
+        const urlsToLoad = filteredUrls.filter(url => !isCrossOriginFetchBlocked(url))
+        blockedUrls.forEach(url => notifyCrossOriginFetchBlocked(url))
+        if (blockedUrls.length && !urlsToLoad.length) return
+
         g.pdm.showMainDocSpinner()
-        for (const url of filteredUrls) {
+        for (const url of urlsToLoad) {
             await this.downloadOnePage(url, true)
         }
         g.pdm.hideMainDocSpinner()
-            
-        showToastMessage('All connected documents are loaded')
+
+        if (!blockedUrls.length) showToastMessage('All connected documents are loaded')
 
     }
 
     downloadOnePage = async (url, hideSpinner = false, isUserSpecifiedUrl = false) => {
+        if (isCrossOriginFetchBlocked(url)) {
+            notifyCrossOriginFetchBlocked(url)
+            return
+        }
+
         if(!hideSpinner)g.pdm.showMainDocSpinner()
         const dataObject = await loadStaticContentFromUrl(url, { isUserSpecifiedUrl })
 

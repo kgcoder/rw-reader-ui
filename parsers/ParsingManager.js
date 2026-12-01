@@ -42,6 +42,9 @@ export async function loadStaticContentFromUrl(originalUrl, fetchOptions = {}, m
 
     const {text,error} = result
 
+    // The host has already told the user why (see isCrossOriginFetchBlocked).
+    if (result.isBlocked) return null
+
 
     if(error){
        
